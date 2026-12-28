@@ -1,0 +1,23 @@
+body { margin: 0; font-family: system-ui, sans-serif; color: #1f2937; }
+.app { height: 100vh; display: grid; grid-template: auto 1fr / 1fr 280px; }
+header { grid-column: 1 / 3; display: flex; gap: 8px; padding: 12px; border-bottom: 1px solid #ddd; }
+header span { flex: 1; }
+aside { padding: 0 16px; border-left: 1px solid #ddd; overflow: auto; }
+
+header button, .approval button { padding: 8px 12px; border: 1px solid #bbb; border-radius: 6px; background: white; cursor: pointer; }
+header button:disabled, .approval button:disabled { opacity: 0.5; cursor: default; }
+header button.run { background: #2563eb; border-color: #2563eb; color: white; }
+label { display: block; margin-bottom: 12px; }
+input { display: block; width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; }
+
+.node { width: 140px; padding: 12px; background: white; border: 2px solid #9ca3af; border-radius: 8px; }
+.node small { display: block; margin-top: 4px; }
+.node.selected { box-shadow: 0 0 0 3px #bfdbfe; }
+.node.done { border-color: #16a34a; }
+.node.waiting { border-color: #d97706; }
+.node.error, .node.rejected { border-color: #dc2626; }
+
+.approval { padding: 12px; background: #fef3c7; border-radius: 8px; }
+.approval button { margin-right: 8px; }
+pre { white-space: pre-wrap; }
+.error { color: #b91c1c; }

@@ -1,7 +1,7 @@
 import { sendMessage } from './telegram.js';
 export const nodeTypes = {
     start: {
-      run: (input, params) => params.data,
+      run: (input, params) => params,
     },
     message: {
       run: (input, params) => ({ ...input, message: params.text }),

@@ -46,3 +46,7 @@ export async function decideRun(id, decision) {
   saveRun(run);
   return run;
 }
+
+export function latestRun() {
+  return Object.values(loadRuns()).at(-1) ?? null;
+}
