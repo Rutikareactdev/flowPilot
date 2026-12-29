@@ -1,4 +1,5 @@
 import { sendMessage } from './telegram.js';
+import { askAI } from './ai.js';
 export const nodeTypes = {
     start: {
       run: (input, params) => params,
@@ -16,4 +17,8 @@ export const nodeTypes = {
         pauses: true,
         run: (input) => input,
       },
+      ai: {
+        run: async (input, params) => ({ ...input, message: await askAI(params.prompt) }),
+      },
+      
   };

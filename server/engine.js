@@ -31,6 +31,21 @@ export function fillTemplate(text, data) {
     return filled;
   }
 
+  const wait = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+
+  // Try up to 3 times, but only when the error says it is safe
+  async function runWithRetry(work) {
+    for (let tries = 1; ; tries++) {
+      try {
+        return { output: await work(), tries };
+      } catch (err) {
+        err.tries = tries;
+        if (!err.canRetry || tries === 3) throw err;
+        await wait(err.waitSeconds ?? tries); // 1 second, then 2 seconds
+      }
+    }
+  }
+
   export async function runFlow({ nodes, edges }, savedResults = {}) { // NEW
     const results = { ...savedResults }; // NEW
   
@@ -49,10 +64,11 @@ export function fillTemplate(text, data) {
       try {
         const type = nodeTypes[node.type];
         if (!type) throw new Error(`Unknown node type: ${node.type}`);
-        const output = await type.run(input, fillParams(node.params, input));
-        results[node.id] = { status: type.pauses ? 'waiting' : 'done', output }; // NEW
+        const params = fillParams(node.params, input);
+        const { output, tries } = await runWithRetry(() => type.run(input, params));
+        results[node.id] = { status: type.pauses ? 'waiting' : 'done', output, tries }; // NEW
       } catch (err) {
-        results[node.id] = { status: 'error', error: err.message };
+        results[node.id] = { status: 'error', error: err.message, tries: err.tries };
       }
     }
     return results;

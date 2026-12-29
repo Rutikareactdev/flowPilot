@@ -8,7 +8,7 @@ header button, .approval button { padding: 8px 12px; border: 1px solid #bbb; bor
 header button:disabled, .approval button:disabled { opacity: 0.5; cursor: default; }
 header button.run { background: #2563eb; border-color: #2563eb; color: white; }
 label { display: block; margin-bottom: 12px; }
-input { display: block; width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; }
+textarea { font: inherit; display: block; width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; }
 
 .node { width: 140px; padding: 12px; background: white; border: 2px solid #9ca3af; border-radius: 8px; }
 .node small { display: block; margin-top: 4px; }

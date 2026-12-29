@@ -84,7 +84,7 @@ export default function App() {
         ))}
         <span />
         <button disabled={busy} onClick={() => doAction(save)}>Save</button>
-        <button disabled={busy || nodes.length === 0} className="run" onClick={() => doAction(saveAndRun)}>Run</button>
+        <button disabled={busy || nodes.length === 0} className="run" onClick={() => doAction(saveAndRun)}>{busy ? 'Working…' : 'Run'}</button>
       </header>
       <main>
         <ReactFlow

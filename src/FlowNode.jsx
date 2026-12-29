@@ -6,6 +6,10 @@ export const nodeInfo = {
   message: { title: 'Write message', params: { text: 'Hi {{name}}!' } },
   approval: { title: 'Approval', params: {} },
   telegram: { title: 'Send to Telegram', params: { text: '{{message}}' } },
+  ai: {
+    title: 'AI message',
+    params: { prompt: 'Write one friendly sentence to greet {{name}}. Reply with only that sentence.' },
+  },
 };
 
 export default function FlowNode({ data, selected }) {
@@ -14,7 +18,7 @@ export default function FlowNode({ data, selected }) {
     <div className={`node ${status} ${selected ? 'selected' : ''}`}>
       {data.type !== 'start' && <Handle type="target" position={Position.Left} />}
       <strong>{nodeInfo[data.type].title}</strong>
-      <small>{status}</small>
+      <small>{status}{data.result?.tries > 1 && ` · ${data.result.tries} tries`}</small>
       {data.type !== 'telegram' && <Handle type="source" position={Position.Right} />}
     </div>
   );

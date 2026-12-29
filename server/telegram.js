@@ -1,15 +1,32 @@
+// These mean we never reached Telegram, so nothing was sent
+const NOT_CONNECTED = ['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ENETUNREACH', 'UND_ERR_CONNECT_TIMEOUT'];
+
 export async function callTelegram(method, body = {}) {
     const token = process.env.TELEGRAM_BOT_TOKEN;
     if (!token) throw new Error('TELEGRAM_BOT_TOKEN is missing in .env');
   
-    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(10000),
-    });
+    let res;
+    try {
+      res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(10000),
+      });
+    } catch (err) {
+      const error = new Error('Could not get an answer from Telegram');
+      error.canRetry = NOT_CONNECTED.includes(err.cause?.code);
+      throw error;
+    }
+
     const data = await res.json();
-    if (!data.ok) throw new Error(`Telegram: ${data.description}`);
+    if (!data.ok) {
+      const error = new Error(`Telegram: ${data.description}`);
+      // 429 = "too many messages, wait a few seconds"
+      error.waitSeconds = data.parameters?.retry_after;
+      error.canRetry = res.status === 429 && error.waitSeconds <= 10;
+      throw error;
+    }
     return data.result;
   }
   
