@@ -10,6 +10,10 @@ export const nodeInfo = {
     title: 'AI message',
     params: { prompt: 'Write one friendly sentence to greet {{name}}. Reply with only that sentence.' },
   },
+  addSignature:{
+    title: 'Add Signature',
+    params: { sign: '- From Rutikas bot'}
+  },
 };
 
 export default function FlowNode({ data, selected }) {

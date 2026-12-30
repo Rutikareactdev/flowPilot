@@ -12,7 +12,7 @@ export async function askAI(prompt) {
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
       signal: AbortSignal.timeout(60000),
     });
-  } catch {
+  } catch(err) {
     throw new Error(`Could not get an answer from the AI (${err.cause?.code ?? err.name})`);
   }
 

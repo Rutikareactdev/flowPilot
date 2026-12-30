@@ -20,5 +20,11 @@ export const nodeTypes = {
       ai: {
         run: async (input, params) => ({ ...input, message: await askAI(params.prompt) }),
       },
+      addSignature: {
+        run: (input, params) => ({
+          ...input,                                  // keep all the old data
+          message: `${input.message}\n${params.sign}`,         // old message, new line, signature
+        }),
+      },
       
   };
