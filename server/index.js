@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import express from 'express';
 import { startRun, decideRun, latestRun } from './runs.js';
+import { startReminder } from './reminder.js';
 
 const FLOW_FILE = new URL('./flow.json', import.meta.url);
 const app = express();
 app.use(express.json());
+startReminder();
 
 // The canvas drawing: load and save
 app.get('/api/flow', (req, res) => {
