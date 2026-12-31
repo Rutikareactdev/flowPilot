@@ -10,6 +10,10 @@ export const nodeInfo = {
     title: 'AI message',
     params: { prompt: 'Write one friendly sentence to greet {{name}}. Reply with only that sentence.' },
   },
+  email: {
+    title: 'Send email',
+    params: { to: '{{email}}', subject: 'Thank you for your review, {{name}}', text: '{{message}}' },
+  },
   addSignature:{
     title: 'Add Signature',
     params: { sign: '- From Rutikas bot'}

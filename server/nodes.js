@@ -1,5 +1,6 @@
 import { sendMessage } from './telegram.js';
 import { askAI } from './ai.js';
+import { sendEmail } from './email.js';
 export const nodeTypes = {
     start: {
       run: (input, params) => params,
@@ -19,6 +20,9 @@ export const nodeTypes = {
       },
       ai: {
         run: async (input, params) => ({ ...input, message: await askAI(params.prompt) }),
+      },
+      email: {
+        run: async (input, params) => ({ ...input, emailId: await sendEmail(params) }),
       },
       addSignature: {
         run: (input, params) => ({
