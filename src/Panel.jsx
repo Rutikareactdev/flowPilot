@@ -13,7 +13,9 @@ export default function Panel({ node, run, error, busy, onChange, onDecide }) {
       {node && Object.entries(node.data.params).map(([key, value]) => (
         <label key={key}>
           {key}
-          <textarea rows="3" value={value} onChange={(e) => onChange(node.id, key, e.target.value)} />
+          {key === 'time'
+            ? <input type="time" value={value} onChange={(e) => onChange(node.id, key, e.target.value)} />
+            : <textarea rows="3" value={value} onChange={(e) => onChange(node.id, key, e.target.value)} />}
         </label>
       ))}
 

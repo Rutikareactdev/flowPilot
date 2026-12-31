@@ -8,7 +8,9 @@ header button, .approval button { padding: 8px 12px; border: 1px solid #bbb; bor
 header button:disabled, .approval button:disabled { opacity: 0.5; cursor: default; }
 header button.run { background: #2563eb; border-color: #2563eb; color: white; }
 label { display: block; margin-bottom: 12px; }
-textarea { font: inherit; display: block; width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; }
+textarea, input { font: inherit; display: block; width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; }
+header { flex-wrap: wrap; }
+header select { padding: 8px; font: inherit; }
 
 .node { width: 140px; padding: 12px; background: white; border: 2px solid #9ca3af; border-radius: 8px; }
 .node small { display: block; margin-top: 4px; }
@@ -16,6 +18,7 @@ textarea { font: inherit; display: block; width: 100%; box-sizing: border-box; p
 .node.done { border-color: #16a34a; }
 .node.waiting { border-color: #d97706; }
 .node.error, .node.rejected { border-color: #dc2626; }
+
 
 .approval { padding: 12px; background: #fef3c7; border-radius: 8px; }
 .approval button { margin-right: 8px; }

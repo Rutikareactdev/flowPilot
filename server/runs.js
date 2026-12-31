@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { runFlow } from './engine.js';
+import { getEngineFlow } from './flows.js';
 
 const FILE = new URL('./runs.json', import.meta.url);
 
@@ -21,9 +22,10 @@ function getStatus(results) {
   return 'done';
 }
 
-export async function startRun(flow) {
+export async function startRun(flowId, data) {
+  const flow = getEngineFlow(flowId, data);
   const results = await runFlow(flow);
-  const run = { id: String(Date.now()), status: getStatus(results), flow, results };
+  const run = { id: String(Date.now()), flowId, status: getStatus(results), flow, results };
   saveRun(run);
   return run;
 }
@@ -47,6 +49,6 @@ export async function decideRun(id, decision) {
   return run;
 }
 
-export function latestRun() {
-  return Object.values(loadRuns()).at(-1) ?? null;
+export function latestRun(flowId) {
+  return Object.values(loadRuns()).filter((run) => run.flowId === flowId).at(-1) ?? null;
 }

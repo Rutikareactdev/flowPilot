@@ -5,6 +5,9 @@ export const nodeTypes = {
     start: {
       run: (input, params) => params,
     },
+    schedule: {
+      run: (input, params) => params,
+    },
     message: {
       run: (input, params) => ({ ...input, message: params.text }),
     },
@@ -30,5 +33,6 @@ export const nodeTypes = {
           message: `${input.message}\n${params.sign}`,         // old message, new line, signature
         }),
       },
+ 
       
   };

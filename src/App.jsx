@@ -19,6 +19,8 @@ async function api(method, path, body) {
 export default function App() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const [flows, setFlows] = useState({});
+  const [flowId, setFlowId] = useState('');
   const [run, setRun] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -35,17 +37,39 @@ export default function App() {
     setBusy(false);
   }
 
-  // When the page opens, load the saved canvas and the last run
+  // Show one flow: its boxes, its lines and its last run
+  async function openFlow(id) {
+    const all = await api('GET', '/flows');
+    const lastRun = await api('GET', `/flows/${id}/runs/latest`);
+    setFlows(all);
+    setFlowId(id);
+    setNodes(all[id].nodes);
+    setEdges(all[id].edges);
+    setRun(lastRun);
+  }
+
+  // When the page opens, show the feedback flow
   useEffect(() => {
-    doAction(async () => {
-      const flow = await api('GET', '/flow');
-      if (flow) {
-        setNodes(flow.nodes);
-        setEdges(flow.edges);
-      }
-      setRun(await api('GET', '/runs/latest'));
-    });
+    doAction(() => openFlow('feedback'));
   }, []);
+
+  // Save this flow first, then show the other one
+  async function switchFlow(id) {
+    await save();
+    await openFlow(id);
+  }
+
+  // "Lead saver" gets the id "lead-saver", which is also used in its webhook address
+  async function newFlow() {
+    const name = window.prompt('Name of the new flow (letters and numbers)')?.trim();
+    if (!name) return;
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!id) throw new Error('Use letters or numbers in the name');
+    if (flows[id]) throw new Error('You already have a flow with this name');
+    await save();
+    await api('PUT', `/flows/${id}`, { name, nodes: [], edges: [] });
+    await openFlow(id);
+  }
 
   function addNode(type) {
     const position = { x: 40 + nodes.length * 220, y: 150 };
@@ -59,15 +83,11 @@ export default function App() {
     ));
   }
 
-  const save = () => api('PUT', '/flow', { nodes, edges });
+  const save = () => api('PUT', `/flows/${flowId}`, { name: flows[flowId].name, nodes, edges });
 
   async function saveAndRun() {
     await save();
-    // The engine needs only id, type and params, not positions
-    setRun(await api('POST', '/runs', {
-      nodes: nodes.map((n) => ({ id: n.id, type: n.data.type, params: n.data.params })),
-      edges: edges.map((e) => ({ source: e.source, target: e.target })),
-    }));
+    setRun(await api('POST', `/flows/${flowId}/runs`));
   }
 
   const decide = (decision) =>
@@ -79,11 +99,15 @@ export default function App() {
   return (
     <div className="app">
       <header>
+        <select disabled={busy} value={flowId} onChange={(e) => doAction(() => switchFlow(e.target.value))}>
+          {Object.entries(flows).map(([id, flow]) => <option key={id} value={id}>{flow.name}</option>)}
+        </select>
+        <button disabled={busy || !flowId} onClick={() => doAction(newFlow)}>+ New flow</button>
         {Object.entries(nodeInfo).map(([type, info]) => (
           <button key={type} onClick={() => addNode(type)}>+ {info.title}</button>
         ))}
         <span />
-        <button disabled={busy} onClick={() => doAction(save)}>Save</button>
+        <button disabled={busy || !flowId} onClick={() => doAction(save)}>Save</button>
         <button disabled={busy || nodes.length === 0} className="run" onClick={() => doAction(saveAndRun)}>{busy ? 'Working…' : 'Run'}</button>
       </header>
       <main>
